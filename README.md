@@ -135,16 +135,8 @@ for eq in report.equations:
 
 ---
 
-## 8. Example Run
 
-<!-- TODO before submitting: replace this block with a REAL screenshot or pasted
-     terminal output from your own run (e.g. docs/demo.png). -->
-
-*Add a real screenshot or terminal capture from a demo run here.*
-
----
-
-## 9. Resource Budget (estimated)
+## 8. Resource Budget (estimated)
 
 Target hardware: RTX 3050, 4 GB VRAM. *Figures are estimates for the Phase 1 pipeline. Measured values will replace them after profiling.*
 
@@ -159,7 +151,7 @@ Target hardware: RTX 3050, 4 GB VRAM. *Figures are estimates for the Phase 1 pip
 
 ---
 
-## 10. Tech Stack
+## 9. Tech Stack
 
 | Component | Technology | Status |
 |-----------|------------|:------:|
@@ -174,7 +166,7 @@ Target hardware: RTX 3050, 4 GB VRAM. *Figures are estimates for the Phase 1 pip
 
 ---
 
-## 11. Roadmap
+## 10. Roadmap
 
 ### ✅ Sprint 1: MVP (completed)
 - Perception Layer (Qwen2.5-VL OCR)
@@ -196,7 +188,7 @@ Target hardware: RTX 3050, 4 GB VRAM. *Figures are estimates for the Phase 1 pip
 
 ---
 
-## 12. Limitations & Future Work
+## 11. Limitations & Future Work
 
 Being upfront about the current boundaries of the project:
 
@@ -207,7 +199,7 @@ Being upfront about the current boundaries of the project:
 
 ---
 
-## 13. Datasets (planned for training)
+## 12. Datasets (planned for training)
 
 | Dataset | Size | Purpose |
 |---------|------|---------|
@@ -217,7 +209,7 @@ Being upfront about the current boundaries of the project:
 
 ---
 
-## 14. Key Concepts
+## 13. Key Concepts
 
 - **System 2 thinking:** slow, deliberate reasoning with self-correction, as opposed to fast pattern matching
 - **Neuro-symbolic AI:** a neural model proposes, a symbolic engine verifies
@@ -228,7 +220,7 @@ Being upfront about the current boundaries of the project:
 
 ---
 
-## 15. Team & Contributions
+## 14. Team & Contributions
 
 <!-- Fill in with real names and what each person actually did. -->
 
