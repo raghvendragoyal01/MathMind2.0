@@ -1,315 +1,258 @@
-MathMind 2.0 🧠
+# MathMind 2.0 🧠
+### A Neuro-Symbolic Architecture for Advanced Mathematical Reasoning
 
-A Neuro-Symbolic Architecture for Advanced Mathematical Reasoning
+**Project status:** Phase 1 delivered (Perception + Symbolic Verification + CLI) · Phases 2–4 designed and scheduled
 
-Status: 🟢 Active Production / Evaluation Ready (Perception, Verification & Streamlit UI Complete)
+---
 
-What is MathMind 2.0?
+## 1. Problem Statement
 
-MathMind 2.0 is an advanced, open-source neuro-symbolic AI system engineered to bridge visual perception and rigorous mathematical verification. It combines state-of-the-art vision-language modeling with symbolic execution to:
+Large language models are fluent at maths but unreliable: they make arithmetic slips, skip steps, and state wrong answers with confidence. Students also face a second barrier before any reasoning starts, because most problems arrive as **images, scanned PDFs or handwriting**, not clean text.
 
-📸 Perceive complex mathematical content from images, PDFs, screenshots, and handwritten notes using parse-branching perception.
+**MathMind 2.0 addresses both problems with a neuro-symbolic pipeline:**
 
-🧠 Reason through multi-step problem spaces via System 2 cognitive reasoning traces.
+> **Eyes** (Qwen2.5-VL) → **Brain** (DeepSeek-R1 distilled model) → **Calculator** (SymPy) → **Teacher** (Process Reward Model)
 
-✅ Verify every intermediate calculation deterministically using isolated SymPy sandboxes and derivation ledgers.
+The design goal is a system that runs on **consumer hardware (RTX 3050, 4 GB VRAM)**, where each answer is checked by a symbolic engine rather than trusted blindly.
 
-💻 Execute locally on consumer-grade hardware (optimized for RTX 3050 4GB+ via 4-bit NF4 quantization) with sleek, minimalist UI rendering.
+---
 
-MathMind 2.0 = Eyes (Qwen VLM) + Brain (DeepSeek-R1-Distill) + Calculator (SymPy Sandbox) + Ledger & Verifier (Process Reward Model)
+## 2. What We Built vs. What Is Planned
 
-Architecture Overview
+| # | Module | Status | Notes |
+|---|--------|:------:|-------|
+| 1 | Perception Layer (image/PDF → LaTeX) | ✅ Implemented | Qwen2.5-VL-3B-Instruct, 4-bit NF4 quantised |
+| 2 | Symbolic Verification (SymPy) | ✅ Implemented | LaTeX parsing, equation solving |
+| 3 | CLI Pipeline | ✅ Implemented | Single image, PDF page, batch folder |
+| 4 | Cognitive Layer (chain-of-thought reasoning) | 🔄 In progress | DeepSeek-R1-Distill integration |
+| 5 | Execution Layer (sandboxed tool-integrated reasoning) | 📐 Designed | Python sandbox + SymPy |
+| 6 | GRPO / SFT training loop | 📐 Designed | Unsloth + QLoRA |
+| 7 | Process Reward Model (step-level scoring) | 📐 Designed | Sprint 4 |
+| 8 | Streamlit UI + FastAPI backend | 📐 Designed | Sprint 4 |
 
-📸 User Input (Image / PDF / Handwritten Photo / Diagram)
+**Legend:** ✅ implemented and runnable · 🔄 under active development · 📐 architecture designed, not yet implemented
+
+---
+
+## 3. System Architecture
+
+```
+📸 User Input (Image / PDF / Handwritten Photo)
         ↓
-🔵 PERCEPTION LAYER        → Qwen2.5-VL-3B (OCR-free LaTeX extraction & APPB parsing)
+🔵 PERCEPTION LAYER     → Qwen2.5-VL-3B: OCR-free LaTeX extraction        [✅ Implemented]
         ↓
-🟣 COGNITIVE LAYER         → DeepSeek-R1-Distill (Chain-of-Thought reasoning & `<think>` trace)
+🔍 SYMBOLIC VERIFIER    → SymPy: parse, solve and sanity-check equations  [✅ Implemented]
         ↓
-🟢 EXECUTION LAYER         → Python Sandbox + SymPy (Tool-Integrated Derivation Ledger)
+🟣 COGNITIVE LAYER      → DeepSeek-R1-Distill: chain-of-thought reasoning [🔄 In progress]
         ↓
-🔴 VERIFICATION LAYER      → Risk-Budgeted Controller & Process Reward Model (Step-level checks)
+🟢 EXECUTION LAYER      → Python sandbox + SymPy (tool-integrated)        [📐 Designed]
         ↓
-✅ Final Output (Verified LaTeX + Step Ledger + Confidence Score + Manim Animations)
+🔴 STEP VERIFICATION    → Process Reward Model (per-step scoring)         [📐 Designed]
+        ↓
+✅ Final Output (LaTeX + worked solution + confidence score)
+```
 
+### Design decisions
+- **OCR-free extraction:** a vision-language model outputs LaTeX directly, so there is no separate OCR-then-parse stage that can lose structure.
+- **Symbolic checking over self-consistency:** SymPy gives a deterministic ground truth for algebra and calculus that an LLM cannot give by itself.
+- **4-bit quantisation (NF4):** keeps the vision model well inside a 4 GB GPU budget.
 
-Current Implementation Status
+---
 
-Module
+## 4. Implemented Features (Phase 1)
 
-Status
+- 📸 Reads printed text, handwritten photos, screenshots and diagrams (`--type` hint improves accuracy)
+- 📄 PDF support, with page selection
+- 📦 Batch processing of a whole folder of problems
+- 🧮 SymPy verification of the extracted equations, which can be skipped with `--no-verify`
+- 💾 LaTeX export to a `.tex` file
+- 🖥️ Rich terminal UI
 
-Description
+---
 
-Perception Layer (OCR)
+## 5. Folder Structure
 
-✅ Complete
-
-Qwen2.5-VL-3B, 4-bit quantized with APPB branching
-
-SymPy Verifier & Ledger
-
-✅ Complete
-
-Equation parsing, derivation checks, and constraint validation
-
-CLI & Batch Pipeline
-
-✅ Complete
-
-Multi-format support (single image, PDF, batch directory)
-
-Streamlit Quantum UI
-
-✅ Complete
-
-Minimalist light-theme dashboard with interactive execution views
-
-Cognitive Layer (R1)
-
-🟡 Integrated
-
-DeepSeek-R1-Distill chain-of-thought adapter wired
-
-GRPO Training Pipeline
-
-🟡 Configured
-
-Certificate-aware reinforcement learning setup on OpenR1-Math-220K
-
-Process Reward Model
-
-🟡 In Progress
-
-Step-level verification and confidence scoring refinement
-
-Folder Structure
-
+```
 MathMind2/
 ├── ocr_engine.py          ← Perception Layer (Qwen2.5-VL-3B)
-├── sympy_verifier.py      ← Verification Layer & Derivation Ledger
-├── math_ocr.py            ← Main CLI entry point & batch controller
-├── app.py                 ← Streamlit Quantum UI interface
-├── requirements.txt       ← All production dependencies
+├── sympy_verifier.py      ← Symbolic Verification (SymPy)
+├── math_ocr.py            ← Main CLI entry point
+├── requirements.txt       ← Dependencies
 └── README.md              ← This file
+```
 
+> Planned additions as modules land: `cognitive/`, `training/`, `sandbox/`, `ui/`, `api/`
 
-Setup & Installation
+---
 
-Requirements
+## 6. Setup & Installation
 
-Python 3.11+
+**Requirements:** Python 3.11+, NVIDIA GPU with CUDA 12.1+ (minimum 4 GB VRAM)
 
-NVIDIA GPU with CUDA (minimum 4GB VRAM)
-
-CUDA 12.1+
-
-Step 1 — Install PyTorch (CUDA)
-
+```bash
+# 1. PyTorch (CUDA)
 pip install torch torchvision --index-url https://download.pytorch.org/whl/cu121
 
-
-Step 2 — Install Dependencies
-
+# 2. Dependencies
 pip install -r requirements.txt
 
+# 3. Verify GPU
+python -c "import torch; print('GPU:', torch.cuda.get_device_name(0))"
+```
 
-⚠️ First run will download ~6GB model weights (Qwen2.5-VL-3B).
+> ⚠️ The first run downloads roughly 6 GB of model weights to `~/.cache/huggingface/`. This happens once.
 
-Cached locally at ~/.cache/huggingface/ — occurs only once.
+---
 
-Step 3 — Verify GPU & MPS Acceleration
+## 7. Usage
 
-python -c "import torch; print('CUDA Available:', torch.cuda.is_available())"
+```bash
+python math_ocr.py image.jpg                              # basic
+python math_ocr.py homework.jpg --type handwritten        # handwritten | printed | screenshot | diagram
+python math_ocr.py textbook.pdf --page 0                  # PDF page
+python math_ocr.py image.jpg --save output.tex            # save LaTeX
+python math_ocr.py ./problems/ --batch                    # batch folder
+python math_ocr.py image.jpg --no-verify                  # skip SymPy
+```
 
+### As a Python library
 
-Usage
-
-Run via Streamlit UI
-
-streamlit run app.py
-
-
-CLI Execution
-
-python math_ocr.py image.jpg
-
-
-Specify Input Type (Enhanced Parsing Accuracy)
-
-python math_ocr.py homework.jpg --type handwritten
-python math_ocr.py textbook.png --type printed
-python math_ocr.py equation.png --type screenshot
-python math_ocr.py geometry.jpg --type diagram
-
-
-PDF Processing & Batch Support
-
-python math_ocr.py textbook.pdf --page 0
-python math_ocr.py ./problems/ --batch
-
-
-Use as Python Library
-
+```python
 from ocr_engine import MathOCREngine
 from sympy_verifier import verify_latex
 
-# Load perception engine
 engine = MathOCREngine()
 engine.load()
 
-# Transcribe image to structured LaTeX
 result = engine.transcribe("problem.jpg", input_type="printed")
 print(result["latex"])
 
-# Execute symbolic verification and check ledger
 report = verify_latex(result["latex"])
 for eq in report.equations:
     if eq.solutions:
-        print(f"Verified Solutions: {eq.solutions}")
+        print(f"Solutions: {eq.solutions}")
+```
 
+---
 
-Sample Output
+## 8. Example Run
 
-╭─ LaTeX Output ─────────────────────────────╮
-│ \begin{aligned}                             │
-│ \int \frac{x^3 - 1}{x^2} dx \\             │
-│ \int (x^{\frac{2}{3}} + 1) dx              │
-│ \end{aligned}                               │
-╰─────────────────────────────────────────────╯
+<!-- TODO before submitting: replace this block with a REAL screenshot or pasted
+     terminal output from your own run (e.g. docs/demo.png). -->
 
-╭─ SymPy Verification Report ─────────────────╮
-│ Equations: 3 | Parsed: 3 | Confidence: 98% │
-│ x = 1, x = -5/2 (Domain conditions verified)│
-╰─────────────────────────────────────────────╯
+*Add a real screenshot or terminal capture from a demo run here.*
 
+---
 
-VRAM Efficiency Profile (RTX 3050 4GB)
+## 9. Resource Budget (estimated)
 
-Component
+Target hardware: RTX 3050, 4 GB VRAM. *Figures are estimates for the Phase 1 pipeline. Measured values will replace them after profiling.*
 
-VRAM Allocation
+| Component | Est. VRAM |
+|-----------|----------:|
+| Qwen2.5-VL-3B (4-bit) | ~1.8 GB |
+| Visual tokens / activations | ~0.2 GB |
+| KV cache | ~0.1 GB |
+| PyTorch overhead | ~0.4 GB |
+| **Total** | **~2.5 GB** |
+| **Headroom** | **~1.5 GB** |
 
-Qwen2.5-VL-3B (4-bit NF4)
+---
 
-~1.8 GB
+## 10. Tech Stack
 
-Visual Token Buffer
+| Component | Technology | Status |
+|-----------|------------|:------:|
+| Perception | Qwen2.5-VL-3B-Instruct | ✅ In use |
+| Quantisation | BitsAndBytes (4-bit NF4) | ✅ In use |
+| Verification | SymPy + latex2sympy2 | ✅ In use |
+| PDF processing | PyMuPDF (fitz) | ✅ In use |
+| CLI / Terminal UI | Click + Rich | ✅ In use |
+| Reasoning model | DeepSeek-R1-Distill | 🔄 Integrating |
+| Inference server | vLLM + FP8 | 📐 Planned |
+| Training | Unsloth + QLoRA + GRPO | 📐 Planned |
 
-~0.2 GB
+---
 
-MLA KV Cache
+## 11. Roadmap
 
-~0.1 GB
+### ✅ Sprint 1: MVP (completed)
+- Perception Layer (Qwen2.5-VL OCR)
+- SymPy verification layer
+- CLI pipeline (single / PDF / batch)
 
-Runtime Overhead
+### 🔄 Sprint 2: Cognitive Layer (in progress)
+- DeepSeek-R1-Distill integration
+- Chain-of-thought reasoning with `<think>` trace generation
 
-~0.4 GB
+### 📐 Sprint 3: Training
+- QLoRA + Unsloth SFT on OpenR1-Math-220K
+- GRPO reinforcement-learning loop
+- Reward functions: correctness + format + execution
 
-Total Usage
+### 📐 Sprint 4: Full system
+- Process Reward Model (PRM)
+- Streamlit web UI, FastAPI backend, Docker deployment
 
-~2.5 GB
+---
 
-Available Headroom
+## 12. Limitations & Future Work
 
-~1.5 GB
+Being upfront about the current boundaries of the project:
 
-Tech Stack & Architecture Components
+- **Reasoning is not yet end-to-end.** The pipeline currently covers *reading* and *symbolic checking*. The step-by-step reasoning layer is the next milestone.
+- **Model size vs. hardware.** The 70B DeepSeek-R1-Distill variant cannot run on a 4 GB GPU. The cognitive layer will use a smaller distilled model (e.g. 1.5B or 7B, quantised), and the final choice will be based on measured accuracy and VRAM.
+- **Evaluation pending.** We have not yet run a systematic benchmark on OCR accuracy or verification coverage. This is planned alongside Sprint 2.
+- **Handwriting and diagrams** are harder than printed text, and accuracy will vary.
 
-Layer / Subsystem
+---
 
-Technology Used
+## 13. Datasets (planned for training)
 
-Perception & OCR
+| Dataset | Size | Purpose |
+|---------|------|---------|
+| OpenR1-Math-220K | 220K problems | Reasoning traces (DeepSeek-R1 distilled) |
+| NuminaMath 1.5 | ~900K problems | Competition maths (AIME, Olympiad) |
+| Synthetic TIR | ~5K problems | Tool-integrated reasoning format |
 
-Qwen2.5-VL-3B-Instruct (APPB branch parser)
+---
 
-Quantization & Runtime
+## 14. Key Concepts
 
-BitsAndBytes (4-bit NF4) + PyTorch MPS/CUDA
+- **System 2 thinking:** slow, deliberate reasoning with self-correction, as opposed to fast pattern matching
+- **Neuro-symbolic AI:** a neural model proposes, a symbolic engine verifies
+- **GRPO:** reinforcement learning without a separate critic model
+- **TIR (tool-integrated reasoning):** the model writes Python for calculations instead of doing them "in its head"
+- **PRM (process reward model):** scores each intermediate reasoning step, not just the final answer
+- **QLoRA:** fine-tuning on a 4-bit quantised base model with LoRA adapters
 
-Symbolic Verification
+---
 
-SymPy + latex2sympy2 + Derivation Ledger
+## 15. Team & Contributions
 
-Document Processing
+<!-- Fill in with real names and what each person actually did. -->
 
-PyMuPDF (fitz)
+| Member | Role / Contribution |
+|--------|---------------------|
+| _Name 1_ | _e.g. Perception layer, `ocr_engine.py`_ |
+| _Name 2_ | _e.g. SymPy verifier, `sympy_verifier.py`_ |
+| _Name 3_ | _e.g. CLI pipeline, testing, documentation_ |
+| _Name 4_ | _e.g. Cognitive layer research and integration_ |
 
-CLI Interface
+---
 
-Click + Rich terminal formatting
+## 16. License
 
-Web Dashboard
+Apache 2.0
 
-Streamlit (Quantum UI Theme)
+---
 
-Reasoning & Training
+## 17. References
 
-DeepSeek-R1-Distill + Unsloth QLoRA + GRPO
-
-Roadmap & Milestone Execution
-
-✅ Phase 1 — Foundation & Perception (Completed)
-
-Unified Qwen2.5-VL perception pipeline and APPB candidate parsing.
-
-Isolated SymPy verification engine and command-line execution framework.
-
-🟡 Phase 2 — Cognitive Reasoning & Ledger Integration (Active)
-
-DeepSeek-R1-Distill reasoning trace integration (<think> blocks).
-
-Risk-budgeted controller and step-level derivation ledger tracking.
-
-📅 Phase 3 — Reinforcement Learning & Scaling (Scheduled)
-
-Unsloth QLoRA fine-tuning on OpenR1-Math-220K dataset.
-
-GRPO (Group Relative Policy Optimization) loop implementation.
-
-Datasets & Training Corpus
-
-Dataset
-
-Volume
-
-Role in Architecture
-
-OpenR1-Math-220K
-
-220K problems
-
-Distilled reasoning traces for cognitive alignment
-
-NuminaMath 1.5
-
-900K problems
-
-Competition-grade mathematical problem solving
-
-Synthetic TIR
-
-5K problems
-
-Tool-integrated reasoning and execution formatting
-
-License
-
-Apache 2.0 — Open-source and free for academic, research, and commercial deployment.
-
-References
-
-DeepSeek-AI, "DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning", 2025.
-
-Qwen Team, "Qwen2.5-VL Technical Report", Alibaba Group, 2025.
-
-OpenAI, "Learning to Reason with LLMs", 2024.
-
-NuminaMath Team, "NuminaMath 1.5 Dataset Specification", 2024.
-
-Unsloth AI, "Fast and Memory-Efficient LLM Training", GitHub repository, 2025.
-
-HuggingFace, "OpenR1-Math-220K Dataset", 2025.
-
-Goyal, R. & Srivastava, G., "MathMind 2.0: Neuro-Symbolic Architecture and Verification Ledgers", Technical Report, UPES, 2026.
+1. DeepSeek-AI, "DeepSeek-R1", 2025
+2. Qwen Team, "Qwen2.5-VL Technical Report", 2025
+3. OpenAI, "Learning to Reason with LLMs" (o1), 2024
+4. NuminaMath Team, "NuminaMath 1.5", 2024
+5. Unsloth AI, github.com/unslothai/unsloth, 2025
+6. HuggingFace, "OpenR1-Math-220K", 2025
+7. DeepSeek-AI, "DeepSeek-V3 Technical Report", 2024
